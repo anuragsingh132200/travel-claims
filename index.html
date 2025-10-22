@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Claim Submission</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background-color: #dff0d8;
+            color: #3c763d;
+            border: 1px solid #d6e9c6;
+        }
+        .error {
+            background-color: #f2dede;
+            color: #a94442;
+            border: 1px solid #ebccd1;
+        }
+    </style>
+</head>
+<body>
+    <h1>Travel Claim Submission</h1>
+    <form id="travelClaimForm">
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="employeeId">Employee ID *</label>
+            <input type="text" id="employeeId" name="employeeId" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="department">Department *</label>
+            <input type="text" id="department" name="department" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="travelPurpose">Purpose of Travel *</label>
+            <input type="text" id="travelPurpose" name="travelPurpose" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="startDate">Start Date *</label>
+            <input type="date" id="startDate" name="startDate" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="endDate">End Date *</label>
+            <input type="date" id="endDate" name="endDate" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="fromLocation">From Location *</label>
+            <input type="text" id="fromLocation" name="fromLocation" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="toLocation">To Location *</label>
+            <input type="text" id="toLocation" name="toLocation" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="claimedAmount">Claimed Amount (INR) *</label>
+            <input type="number" id="claimedAmount" name="claimedAmount" step="0.01" required>
+        </div>
+        
+        <h3>Bank Details</h3>
+        
+        <div class="form-group">
+            <label for="bankAccountNumber">Bank Account Number *</label>
+            <input type="text" id="bankAccountNumber" name="bankAccountNumber" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="bankIfscCode">Bank IFSC Code *</label>
+            <input type="text" id="bankIfscCode" name="bankIfscCode" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="bankName">Bank Name *</label>
+            <input type="text" id="bankName" name="bankName" required>
+        </div>
+        
+        <button type="submit">Submit Claim</button>
+    </form>
+    
+    <div id="status"></div>
+    
+    <script>
+        document.getElementById('travelClaimForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                action: 'submitClaim',
+                name: document.getElementById('name').value,
+                employeeId: document.getElementById('employeeId').value,
+                department: document.getElementById('department').value,
+                email: document.getElementById('email').value,
+                travelPurpose: document.getElementById('travelPurpose').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                fromLocation: document.getElementById('fromLocation').value,
+                toLocation: document.getElementById('toLocation').value,
+                claimedAmount: document.getElementById('claimedAmount').value,
+                bankAccountNumber: document.getElementById('bankAccountNumber').value,
+                bankIfscCode: document.getElementById('bankIfscCode').value,
+                bankName: document.getElementById('bankName').value
+            };
+            
+            const statusDiv = document.getElementById('status');
+            statusDiv.style.display = 'none';
+            
+            try {
+                // Make the request to Google Apps Script
+                const response = await fetch('https://script.google.com/macros/s/AKfycby3_KU4_CV12-VaUGLONN9CeY2qT08C429Kfa9oubC8FZrIeAJDhlUQ8edUb0nEjyVvdw/exec', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus(`Claim submitted successfully! Claim ID: ${result.claimId}`, 'success');
+                    // Reset form on success
+                    document.getElementById('travelClaimForm').reset();
+                } else {
+                    showStatus(`Error: ${result.message || 'Failed to submit claim'}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Error:', error);
+            }
+        });
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = type;
+            statusDiv.style.display = 'block';
+        }
+        
+        // Set today's date as default for start date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').min = today;
+            document.getElementById('endDate').min = today;
+        });
+        
+        // Update end date min when start date changes
+        document.getElementById('startDate').addEventListener('change', function() {
+            document.getElementById('endDate').min = this.value;
+        });
+    </script>
+</body>
+</html>
